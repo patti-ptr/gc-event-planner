@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1e2530">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>My Profile — RacePlanner</title>
+<style>
+  :root{
+    --bg:#1e2530; --panel:#252d3a; --panel2:#2c3645; --line:#3a4658;
+    --text:#e8edf4; --muted:#9aa7b8; --accent:#37b26c; --accent2:#2e86de; --danger:#e05858; --warn:#f0a232;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--text);}
+  body{padding:0 0 60px;}
+  a{color:var(--accent2); text-decoration:none;} a:hover{text-decoration:underline;}
+  #topbar{position:sticky; top:0; z-index:50; display:flex; align-items:center; flex-wrap:wrap; gap:10px;
+    padding:9px 16px; background:var(--panel); border-bottom:1px solid var(--line);}
+  #topbar h1{font-size:15px; font-weight:700;} #topbar h1 span{color:var(--accent);}
+  .spacer{flex:1;}
+  .tbtn{background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 11px; font-size:12.5px; cursor:pointer; white-space:nowrap;}
+  .tbtn:hover{background:#37445a;}
+  .tbtn.primary{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600;}
+  .tbtn.danger{color:var(--danger);}
+  #wrap{max-width:900px; margin:0 auto; padding:16px;}
+  .intro{color:var(--muted); font-size:13px; line-height:1.6; margin-bottom:16px;}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:12px; margin-bottom:16px; overflow:hidden;}
+  .card > .hd{padding:12px 15px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px;}
+  .card > .hd h2{font-size:14px; font-weight:700;}
+  .card > .hd .sub{color:var(--muted); font-size:12px;}
+  .card > .bd{padding:14px 15px;}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:11px 16px;}
+  @media(max-width:680px){ .grid{grid-template-columns:1fr;} }
+  .f{display:flex; flex-direction:column; gap:4px;}
+  .f.wide{grid-column:1/-1;}
+  .f label{font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:700;}
+  .f input{background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:7px; padding:8px 10px; font-size:13px; font-family:inherit;}
+  .f input:focus{outline:none; border-color:var(--accent2);}
+  .chk{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text); cursor:pointer;}
+  .contact-row{display:grid; grid-template-columns:1.2fr 1.2fr 1.4fr 1fr auto; gap:8px; margin-bottom:8px; align-items:center;}
+  .contact-row input{background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 8px; font-size:12.5px; font-family:inherit;}
+  .contact-row .x{background:none; border:none; color:var(--muted); cursor:pointer; font-size:16px; padding:2px 6px;}
+  .contact-row .x:hover{color:var(--danger);}
+  @media(max-width:680px){ .contact-row{grid-template-columns:1fr 1fr; } .contact-row .x{grid-column:2; justify-self:end;} }
+  .row-head{display:grid; grid-template-columns:1.2fr 1.2fr 1.4fr 1fr auto; gap:8px; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:700; margin-bottom:6px;}
+  @media(max-width:680px){ .row-head{display:none;} }
+  #status{font-size:12.5px; color:var(--muted);}
+  #status.ok{color:var(--accent);} #status.err{color:var(--danger);}
+  .banner{background:#4a3a16; border:1px solid var(--warn); color:#ffe1b0; border-radius:9px; padding:10px 13px; font-size:12.5px; line-height:1.5; margin-bottom:16px;}
+  .saved-item{display:flex; align-items:center; gap:10px; padding:9px 11px; border:1px solid var(--line); border-radius:8px; margin-bottom:7px; background:var(--panel2);}
+  .saved-item .nm{font-weight:600; font-size:13.5px;}
+  .saved-item .meta{color:var(--muted); font-size:11.5px;}
+  .saved-item .spacer{flex:1;}
+  .saved-item a.open{background:var(--accent); border:1px solid var(--accent); color:#fff; border-radius:6px; padding:4px 11px; font-size:12px; text-decoration:none; font-weight:600;}
+  .saved-item button.del{background:none; border:none; color:var(--muted); cursor:pointer; font-size:14px;}
+  .saved-item button.del:hover{color:var(--danger);}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <h1>👤 My Profile <span>·</span> shared</h1>
+  <span id="status"></span>
+  <span class="spacer"></span>
+  <button class="tbtn" id="btnStarter" title="Fill the form with Proud to Run's data — then review &amp; save">Load Proud to Run starter</button>
+  <button class="tbtn primary" id="btnSave">Save profile</button>
+  <span id="rp-nav"></span>
+</div>
+
+<div id="wrap">
+  <p class="intro">Your <b>static data</b> — the things that stay the same across every event you run. Saved to your login. On the <b>permit board</b> or in <b>Race HQ</b>, click <b>“Load my static data”</b> to drop all of this into any record, so you never retype it. Each person who logs in keeps their own profile.</p>
+  <div id="authWarn" class="banner" style="display:none">You’re not logged in, so this profile can’t be saved yet. Log in on the <a href="/index.html">planner</a> first (same login), then come back.</div>
+
+  <div class="card">
+    <div class="hd"><h2>Organization</h2><span class="sub">sponsoring org / nonprofit</span></div>
+    <div class="bd"><div class="grid">
+      <div class="f wide"><label>Organization name</label><input id="org" placeholder="e.g. Proud to Run"></div>
+      <div class="f"><label>501(c)(3) EIN</label><input id="ein" placeholder="XX-XXXXXXX"></div>
+      <div class="f"><label>Website</label><input id="website" placeholder="example.org"></div>
+      <div class="f wide"><label class="chk"><input type="checkbox" id="nonprofit"> Nonprofit (eligible for the Park District nonprofit discount)</label></div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><h2>Applicant / organizer</h2><span class="sub">the person named on the permit</span></div>
+    <div class="bd"><div class="grid">
+      <div class="f"><label>Full name</label><input id="applicant" placeholder="First Last"></div>
+      <div class="f"><label>Phone</label><input id="phone" placeholder="(312) 555-0100"></div>
+      <div class="f"><label>Email</label><input id="email" placeholder="you@example.org"></div>
+      <div class="f"><label>Mailing address</label><input id="address" placeholder="Street, City, ZIP"></div>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><h2>Saved applications</h2><span class="sub">your permit records — click to open</span>
+      <span class="spacer" style="flex:1"></span>
+      <a class="tbtn" href="/permits.html">+ New application</a></div>
+    <div class="bd"><div id="savedList"><span style="color:var(--muted);font-size:12.5px;">Loading…</span></div></div>
+  </div>
+
+  <div class="card">
+    <div class="hd"><h2>Standing contacts &amp; vendors</h2><span class="sub">broker, treasurer, security, EMS, toilets, timing…</span></div>
+    <div class="bd">
+      <div class="row-head"><span>Name</span><span>Role</span><span>Email</span><span>Phone</span><span></span></div>
+      <div id="contacts"></div>
+      <button class="tbtn" id="btnAddContact" style="margin-top:6px;">+ Add contact</button>
+    </div>
+  </div>
+</div>
+
+<script src="/ptr-starter.js"></script>
+<script>
+let LOGGED_IN = false;
+const $ = id => document.getElementById(id);
+const FIELDS = ['org','ein','website','applicant','phone','email','address'];
+
+function addContactRow(c={}){
+  const row = document.createElement('div');
+  row.className = 'contact-row';
+  row.innerHTML =
+    `<input data-k="name"  placeholder="Name"  value="${esc(c.name)}">
+     <input data-k="role"  placeholder="Role"  value="${esc(c.role)}">
+     <input data-k="email" placeholder="Email" value="${esc(c.email)}">
+     <input data-k="phone" placeholder="Phone" value="${esc(c.phone)}">
+     <button class="x" title="remove">✕</button>`;
+  row.querySelector('.x').addEventListener('click', () => row.remove());
+  $('contacts').appendChild(row);
+}
+function esc(s){ return String(s==null?'':s).replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+function collect(){
+  const p = { nonprofit: $('nonprofit').checked, contacts: [] };
+  FIELDS.forEach(f => p[f] = $(f).value.trim());
+  document.querySelectorAll('#contacts .contact-row').forEach(row => {
+    const c = {};
+    row.querySelectorAll('input').forEach(i => c[i.dataset.k] = i.value.trim());
+    if (c.name || c.role || c.email || c.phone) p.contacts.push(c);
+  });
+  return p;
+}
+function fill(p){
+  if (!p) return;
+  FIELDS.forEach(f => { if (p[f] != null) $(f).value = p[f]; });
+  $('nonprofit').checked = !!p.nonprofit;
+  $('contacts').innerHTML = '';
+  (p.contacts || []).forEach(addContactRow);
+  if (!(p.contacts||[]).length) addContactRow();
+}
+function setStatus(msg, cls){ const s=$('status'); s.textContent=msg; s.className=cls||''; }
+
+function fmtWhen(ms){ try { const d=new Date(ms); return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); } catch(e){ return ''; } }
+async function loadSaved(){
+  const host = $('savedList');
+  try {
+    const r = await fetch('/api/permits');
+    if (r.status === 401){ host.innerHTML = '<span style="color:var(--muted);font-size:12.5px;">Log in to see your saved applications.</span>'; return; }
+    const list = (await r.json()).permits || [];
+    if (!list.length){ host.innerHTML = '<span style="color:var(--muted);font-size:12.5px;">No saved applications yet. Open the board, fill one in, and Save.</span>'; return; }
+    host.innerHTML = list.map(p => `
+      <div class="saved-item" data-id="${esc(p.id)}">
+        <div><div class="nm">${esc(p.label||'Untitled application')}</div>
+          <div class="meta">Updated ${fmtWhen(p.updated_at)}</div></div>
+        <span class="spacer"></span>
+        <a class="open" href="/permits.html?id=${encodeURIComponent(p.id)}">Open →</a>
+        <button class="del" title="Delete this application" data-id="${esc(p.id)}" data-nm="${esc(p.label||'this application')}">✕</button>
+      </div>`).join('');
+  } catch(e){ host.innerHTML = '<span style="color:var(--danger);font-size:12.5px;">Could not load saved applications.</span>'; }
+}
+$('savedList').addEventListener('click', async e => {
+  const b = e.target.closest('button.del'); if (!b) return;
+  if (!confirm('Delete “'+b.dataset.nm+'”? This cannot be undone.')) return;
+  try { await fetch('/api/permits/'+encodeURIComponent(b.dataset.id), { method:'DELETE' }); loadSaved(); } catch(err){}
+});
+
+async function load(){
+  loadSaved();
+  try {
+    const r = await fetch('/api/profile');
+    if (r.status === 401){ LOGGED_IN=false; $('authWarn').style.display='block'; $('btnSave').disabled=true; addContactRow(); return; }
+    LOGGED_IN = true;
+    const j = await r.json();
+    if (j.profile) { fill(j.profile); setStatus('Loaded your saved profile', 'ok'); }
+    else { addContactRow(); setStatus('No profile yet — fill it in and save', ''); }
+  } catch(e){ addContactRow(); setStatus('Could not reach the server', 'err'); }
+}
+
+$('btnSave').addEventListener('click', async () => {
+  if (!LOGGED_IN){ setStatus('Log in first to save', 'err'); return; }
+  setStatus('Saving…','');
+  try {
+    const r = await fetch('/api/profile', { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ profile: collect() }) });
+    setStatus(r.ok ? 'Saved ✓' : 'Save failed', r.ok ? 'ok' : 'err');
+  } catch(e){ setStatus('Save failed', 'err'); }
+});
+$('btnAddContact').addEventListener('click', () => addContactRow());
+$('btnStarter').addEventListener('click', () => {
+  if (window.PTR_STARTER){ fill(window.PTR_STARTER); setStatus('Loaded the Proud to Run starter — review, then Save', 'ok'); }
+});
+
+load();
+</script>
+<script src="/notes-widget.js"></script>
+<script src="/nav-menu.js"></script>
+</body>
+</html>

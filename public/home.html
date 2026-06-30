@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GenderCool Events</title>
+<style>
+:root{--ink:#0C0E1A;--panel:#1A1E36;--panel2:#242849;--accent:#E3E836;--green:#009946;--white:#F0EEF8;--muted:#7880A8;--rule:#2E3358;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{min-height:100%;background:var(--ink);color:var(--white);font-family:system-ui,-apple-system,sans-serif;}
+header{background:var(--panel);border-bottom:1px solid var(--rule);padding:0 1.5rem;height:54px;display:flex;align-items:center;justify-content:space-between;}
+.logo{font-size:0.95rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);}
+.logo span{color:var(--white);}
+.user-row{display:flex;align-items:center;gap:1rem;font-size:0.8rem;color:var(--muted);}
+.user-row a{color:var(--muted);text-decoration:none;}
+.user-row a:hover{color:var(--white);}
+main{max-width:860px;margin:0 auto;padding:2.5rem 1.5rem;}
+.page-title{font-size:1.6rem;font-weight:700;margin-bottom:0.35rem;}
+.page-sub{font-size:0.88rem;color:var(--muted);margin-bottom:2rem;}
+.actions{display:flex;gap:0.75rem;margin-bottom:2rem;flex-wrap:wrap;}
+.btn{display:inline-flex;align-items:center;gap:0.4rem;background:var(--accent);color:var(--ink);border:none;border-radius:6px;padding:0.6rem 1.1rem;font-size:0.82rem;font-weight:800;letter-spacing:0.06em;cursor:pointer;text-transform:uppercase;text-decoration:none;}
+.btn:hover{background:#f0f540;}
+.btn-ghost{background:transparent;border:1px solid var(--rule);color:var(--white);}
+.btn-ghost:hover{border-color:var(--accent);background:transparent;color:var(--accent);}
+.events-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;}
+.event-card{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:1.25rem;cursor:pointer;text-decoration:none;display:block;transition:border-color 0.15s;}
+.event-card:hover{border-color:var(--accent);}
+.event-type{font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;margin-bottom:0.4rem;}
+.type-gala{color:var(--accent);}
+.type-summit{color:#B47EFF;}
+.event-name{font-size:1rem;font-weight:700;color:var(--white);margin-bottom:0.35rem;}
+.event-date{font-size:0.8rem;color:var(--muted);}
+.event-meta{font-size:0.75rem;color:var(--muted);margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid var(--rule);display:flex;justify-content:space-between;}
+.empty{text-align:center;padding:4rem 1rem;color:var(--muted);}
+.empty-icon{font-size:2.5rem;margin-bottom:1rem;}
+.empty p{margin-bottom:1.25rem;font-size:0.9rem;}
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;z-index:100;padding:1rem;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:2rem;width:100%;max-width:420px;}
+.modal h2{font-size:1.15rem;font-weight:700;margin-bottom:1.25rem;}
+.field{margin-bottom:1rem;}
+label{display:block;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:0.35rem;font-weight:600;}
+input,select{width:100%;background:#0C0F1E;border:1px solid var(--rule);border-radius:6px;padding:0.65rem 0.85rem;color:var(--white);font-size:0.9rem;outline:none;}
+input:focus,select:focus{border-color:var(--accent);}
+select option{background:var(--panel);}
+.modal-foot{display:flex;gap:0.75rem;justify-content:flex-end;margin-top:1.25rem;}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">GenderCool <span>Events</span></div>
+  <div class="user-row">
+    <span id="uname"></span>
+    <a href="/profile.html">Profile</a>
+    <a id="adminLink" href="/admin.html" style="display:none">Admin</a>
+    <a href="#" id="logoutBtn">Sign out</a>
+  </div>
+</header>
+<main>
+  <div class="page-title">Your events</div>
+  <div class="page-sub">Plan galas, virtual summits, and more — all in one place.</div>
+  <div class="actions">
+    <button class="btn" onclick="openNew()">+ New event</button>
+  </div>
+  <div id="list" class="events-grid"></div>
+  <div id="empty" class="empty" style="display:none">
+    <div class="empty-icon">🎪</div>
+    <p>No events yet. Create your first one to get started.</p>
+    <button class="btn" onclick="openNew()">+ New event</button>
+  </div>
+</main>
+
+<!-- new event modal -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h2>New event</h2>
+    <div class="field">
+      <label>Event name</label>
+      <input id="newName" type="text" placeholder="e.g. GenderCool Gala 2027">
+    </div>
+    <div class="field">
+      <label>Event type</label>
+      <select id="newType">
+        <option value="gala">Gala</option>
+        <option value="summit">Virtual Summit</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Date</label>
+      <input id="newDate" type="date">
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn" onclick="createEvent()">Create</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let me = null;
+
+async function init() {
+  const r = await fetch('/api/me');
+  if (!r.ok) { location.href = '/login.html'; return; }
+  me = await r.json();
+  document.getElementById('uname').textContent = me.username;
+  if (me.isAdmin) document.getElementById('adminLink').style.display = '';
+  loadEvents();
+}
+
+async function loadEvents() {
+  const r = await fetch('/api/events');
+  if (!r.ok) return;
+  const events = await r.json();
+  const list = document.getElementById('list');
+  const empty = document.getElementById('empty');
+  if (!events.length) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  list.innerHTML = events.map(ev => {
+    const d = ev.data ? (typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data) : {};
+    const dateStr = d.date ? new Date(d.date).toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'}) : 'Date TBD';
+    const upd = new Date(ev.updated_at).toLocaleDateString('en-US', {month:'short',day:'numeric'});
+    return `<a class="event-card" href="/hq.html?id=${ev.id}">
+      <div class="event-type type-${ev.type}">${ev.type === 'gala' ? 'Gala' : 'Virtual Summit'}</div>
+      <div class="event-name">${ev.label}</div>
+      <div class="event-date">${dateStr}</div>
+      <div class="event-meta"><span>${d.venue || 'Venue TBD'}</span><span>Updated ${upd}</span></div>
+    </a>`;
+  }).join('');
+}
+
+function openNew() { document.getElementById('modal').classList.add('open'); document.getElementById('newName').focus(); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+async function createEvent() {
+  const label = document.getElementById('newName').value.trim();
+  if (!label) return;
+  const type = document.getElementById('newType').value;
+  const date = document.getElementById('newDate').value;
+  const r = await fetch('/api/events', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ label, type, data: { date, venue: '', status: 'planning' } })
+  });
+  if (r.ok) {
+    const ev = await r.json();
+    closeModal();
+    location.href = `/hq.html?id=${ev.id}`;
+  }
+}
+
+document.getElementById('logoutBtn').addEventListener('click', async e => {
+  e.preventDefault();
+  await fetch('/api/logout', { method: 'POST' });
+  location.href = '/login.html';
+});
+
+document.getElementById('modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+init();
+</script>
+</body>
+</html>

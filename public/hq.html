@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event HQ — GenderCool Events</title>
+<style>
+:root{--ink:#0C0E1A;--panel:#1A1E36;--panel2:#242849;--accent:#E3E836;--green:#009946;--purple:#B47EFF;--white:#F0EEF8;--muted:#7880A8;--rule:#2E3358;--red:#F55A5A;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{min-height:100%;background:var(--ink);color:var(--white);font-family:system-ui,-apple-system,sans-serif;}
+header{background:var(--panel);border-bottom:1px solid var(--rule);padding:0 1.25rem;height:54px;display:flex;align-items:center;gap:1rem;}
+.back{color:var(--muted);text-decoration:none;font-size:0.82rem;}
+.back:hover{color:var(--white);}
+.logo{font-size:0.9rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);}
+.logo span{color:var(--white);}
+.spacer{flex:1;}
+.save-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);transition:background 0.3s;}
+.save-dot.saved{background:var(--green);}
+.save-dot.unsaved{background:#F5C842;}
+.save-dot.error{background:var(--red);}
+.save-label{font-size:0.72rem;color:var(--muted);}
+.btn{display:inline-flex;align-items:center;gap:0.35rem;background:var(--accent);color:var(--ink);border:none;border-radius:5px;padding:0.45rem 0.85rem;font-size:0.78rem;font-weight:800;letter-spacing:0.06em;cursor:pointer;text-transform:uppercase;text-decoration:none;}
+.btn:hover{background:#f0f540;}
+.btn-ghost{background:transparent;border:1px solid var(--rule);color:var(--white);}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.btn-danger{background:transparent;border:1px solid var(--red);color:var(--red);}
+.btn-danger:hover{background:var(--red);color:var(--white);}
+
+/* layout */
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 54px);}
+nav{background:var(--panel);border-right:1px solid var(--rule);padding:1.25rem 0;}
+.nav-item{display:block;padding:0.55rem 1.25rem;font-size:0.82rem;color:var(--muted);text-decoration:none;cursor:pointer;border:none;background:none;width:100%;text-align:left;}
+.nav-item:hover,.nav-item.active{color:var(--white);background:var(--panel2);}
+.nav-item.active{border-left:3px solid var(--accent);}
+.nav-section{font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--rule);padding:1rem 1.25rem 0.35rem;font-weight:700;}
+
+main{padding:2rem 2.5rem;max-width:900px;}
+.tab{display:none;}
+.tab.active{display:block;}
+
+h2{font-size:1.25rem;font-weight:700;margin-bottom:1.5rem;color:var(--white);}
+h3{font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:0.75rem;margin-top:1.75rem;}
+h3:first-child{margin-top:0;}
+
+/* fields */
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem 1.25rem;margin-bottom:1rem;}
+.field{display:flex;flex-direction:column;gap:0.3rem;}
+.field.full{grid-column:1/-1;}
+label{font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+.ed{background:var(--panel2);border:1px solid var(--rule);border-radius:5px;padding:0.6rem 0.75rem;color:var(--white);font-size:0.88rem;min-height:2.2rem;outline:none;line-height:1.5;}
+.ed[contenteditable]:focus{border-color:var(--accent);}
+input[type=date].ed{font-family:inherit;}
+.ed.multiline{min-height:5rem;}
+
+/* run of show */
+.ros-table{width:100%;border-collapse:collapse;font-size:0.84rem;}
+.ros-table th{padding:0.5rem 0.75rem;text-align:left;font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule);font-weight:600;}
+.ros-table td{padding:0.5rem 0.75rem;border-bottom:1px solid var(--rule);vertical-align:top;}
+.ros-table td .ed{background:transparent;border:none;border-radius:0;padding:0;min-height:auto;}
+.ros-table td .ed:focus{background:var(--panel2);border:1px solid var(--accent);border-radius:4px;padding:0.2rem 0.4rem;}
+.ros-table tr:hover td{background:rgba(255,255,255,0.02);}
+.del-row{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:0 0.25rem;}
+.del-row:hover{color:var(--red);}
+.add-row{margin-top:0.75rem;}
+
+/* contacts */
+.contacts-list{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.75rem;}
+.contact-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:0.5rem;align-items:center;background:var(--panel2);border:1px solid var(--rule);border-radius:5px;padding:0.5rem 0.75rem;}
+.contact-row .ed{background:transparent;border:none;padding:0;min-height:auto;}
+.contact-row .ed:focus{background:var(--panel);border:1px solid var(--accent);border-radius:3px;padding:0.15rem 0.3rem;}
+
+/* documents */
+.docs-list{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.75rem;}
+.doc-row{display:grid;grid-template-columns:180px 1fr auto;gap:0.75rem;align-items:center;background:var(--panel2);border:1px solid var(--rule);border-radius:5px;padding:0.5rem 0.75rem;}
+.doc-row .ed{background:transparent;border:none;padding:0;min-height:auto;font-size:0.83rem;}
+.doc-row .ed:focus{background:var(--panel);border:1px solid var(--accent);border-radius:3px;padding:0.15rem 0.3rem;}
+.doc-link{color:var(--accent);font-size:0.8rem;text-decoration:none;}
+.doc-link:hover{text-decoration:underline;}
+
+/* status chips */
+.chip{display:inline-block;padding:0.2rem 0.6rem;border-radius:20px;font-size:0.7rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;}
+.chip-planning{background:#1A2030;color:var(--muted);}
+.chip-active{background:#1A3020;color:var(--green);}
+.chip-complete{background:#2A1A3A;color:var(--purple);}
+
+/* summit-only section */
+.summit-only{display:none;}
+.type-summit .summit-only{display:block;}
+.type-summit .gala-only{display:none;}
+.type-gala .gala-only{display:block;}
+
+@media(max-width:680px){
+  .layout{grid-template-columns:1fr;}
+  nav{display:flex;overflow-x:auto;padding:0;border-right:none;border-bottom:1px solid var(--rule);}
+  .nav-section{display:none;}
+  .nav-item{white-space:nowrap;border-left:none !important;border-bottom:3px solid transparent;}
+  .nav-item.active{border-bottom-color:var(--accent);background:transparent;}
+  main{padding:1.25rem;}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="/home.html">← All events</a>
+  <div class="logo">GenderCool <span>Events</span></div>
+  <div class="spacer"></div>
+  <div class="save-dot" id="dot" title="Save status"></div>
+  <span class="save-label" id="saveLabel">Saved</span>
+  &nbsp;
+  <button class="btn" id="saveBtn" onclick="saveNow()">Save</button>
+</header>
+
+<div class="layout">
+  <nav>
+    <div class="nav-section">Event HQ</div>
+    <button class="nav-item active" onclick="showTab('overview')">Overview</button>
+    <button class="nav-item" onclick="showTab('ros')">Run of Show</button>
+    <button class="nav-item" onclick="showTab('contacts')">Contacts</button>
+    <button class="nav-item" onclick="showTab('docs')">Documents</button>
+    <div class="nav-section">Tools</div>
+    <a class="nav-item" id="layoutLink" href="#">Floor Plan</a>
+    <div class="nav-section">Danger</div>
+    <button class="nav-item" style="color:var(--red)" onclick="deleteEvent()">Delete event</button>
+  </nav>
+
+  <main>
+    <!-- OVERVIEW -->
+    <div class="tab active" id="tab-overview">
+      <h2 id="eventTitle">Loading…</h2>
+      <div id="eventBody">
+        <h3>Details</h3>
+        <div class="field-grid">
+          <div class="field">
+            <label>Event name</label>
+            <div class="ed" id="f-label" contenteditable></div>
+          </div>
+          <div class="field">
+            <label>Type</label>
+            <select class="ed" id="f-type" onchange="onTypeChange()">
+              <option value="gala">Gala</option>
+              <option value="summit">Virtual Summit</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Date</label>
+            <input type="date" class="ed" id="f-date">
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select class="ed" id="f-status">
+              <option value="planning">Planning</option>
+              <option value="active">Active</option>
+              <option value="complete">Complete</option>
+            </select>
+          </div>
+          <div class="field full gala-only">
+            <label>Venue</label>
+            <div class="ed" id="f-venue" contenteditable></div>
+          </div>
+          <div class="field full gala-only">
+            <label>Venue address</label>
+            <div class="ed" id="f-venueAddress" contenteditable></div>
+          </div>
+          <div class="field full summit-only">
+            <label>Platform (Zoom, Hopin, etc.)</label>
+            <div class="ed" id="f-platform" contenteditable></div>
+          </div>
+          <div class="field summit-only">
+            <label>Platform link</label>
+            <div class="ed" id="f-platformUrl" contenteditable></div>
+          </div>
+          <div class="field">
+            <label>Expected attendance</label>
+            <div class="ed" id="f-attendance" contenteditable></div>
+          </div>
+          <div class="field">
+            <label>Budget</label>
+            <div class="ed" id="f-budget" contenteditable></div>
+          </div>
+          <div class="field full">
+            <label>Notes</label>
+            <div class="ed multiline" id="f-notes" contenteditable></div>
+          </div>
+        </div>
+        <div style="margin-top:1rem;display:flex;gap:0.75rem;align-items:center;">
+          <button class="btn" onclick="getShareLink()">Share (view-only)</button>
+          <span id="shareOut" style="font-size:0.8rem;color:var(--muted)"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RUN OF SHOW -->
+    <div class="tab" id="tab-ros">
+      <h2>Run of Show</h2>
+      <div style="overflow-x:auto">
+        <table class="ros-table">
+          <thead><tr>
+            <th style="width:80px">Time</th>
+            <th style="width:70px">Duration</th>
+            <th>Item</th>
+            <th>Owner</th>
+            <th>Notes</th>
+            <th style="width:30px"></th>
+          </tr></thead>
+          <tbody id="rosBody"></tbody>
+        </table>
+      </div>
+      <button class="btn btn-ghost add-row" onclick="addRosRow()">+ Add item</button>
+    </div>
+
+    <!-- CONTACTS -->
+    <div class="tab" id="tab-contacts">
+      <h2>Contacts</h2>
+      <div class="contacts-list" id="contactsList"></div>
+      <button class="btn btn-ghost" onclick="addContact()">+ Add contact</button>
+    </div>
+
+    <!-- DOCUMENTS -->
+    <div class="tab" id="tab-docs">
+      <h2>Documents</h2>
+      <p style="font-size:0.83rem;color:var(--muted);margin-bottom:1.25rem;">Store links to contracts, decks, and other files — Google Drive, Dropbox, Notion, wherever they live.</p>
+      <div class="docs-list" id="docsList"></div>
+      <button class="btn btn-ghost" onclick="addDoc()">+ Add document</button>
+    </div>
+  </main>
+</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const eventId = params.get('id');
+if (!eventId) location.href = '/home.html';
+
+document.getElementById('layoutLink').href = `/layout.html?id=${eventId}`;
+
+let DATA = {};
+let saveTimer = null;
+
+const FIELDS = ['label','type','date','status','venue','venueAddress','platform','platformUrl','attendance','budget','notes'];
+
+function setDot(state) {
+  const dot = document.getElementById('dot');
+  const lbl = document.getElementById('saveLabel');
+  dot.className = 'save-dot ' + state;
+  lbl.textContent = state === 'saved' ? 'Saved' : state === 'unsaved' ? 'Unsaved' : state === 'error' ? 'Save failed' : '';
+}
+
+async function load() {
+  const r = await fetch('/api/me');
+  if (!r.ok) { location.href = '/login.html'; return; }
+  const ev = await fetch(`/api/events/${eventId}`);
+  if (!ev.ok) { location.href = '/home.html'; return; }
+  const json = await ev.json();
+  DATA = json.data || {};
+  DATA._label = json.label;
+  DATA._type = json.type;
+  renderAll();
+  setDot('saved');
+}
+
+function renderAll() {
+  document.getElementById('eventTitle').textContent = DATA._label || 'Untitled';
+  document.title = (DATA._label || 'Event') + ' — GenderCool Events';
+  document.getElementById('f-label').textContent = DATA._label || '';
+  document.getElementById('f-type').value = DATA._type || 'gala';
+  document.getElementById('f-date').value = DATA.date || '';
+  document.getElementById('f-status').value = DATA.status || 'planning';
+  document.getElementById('f-venue').textContent = DATA.venue || '';
+  document.getElementById('f-venueAddress').textContent = DATA.venueAddress || '';
+  document.getElementById('f-platform').textContent = DATA.platform || '';
+  document.getElementById('f-platformUrl').textContent = DATA.platformUrl || '';
+  document.getElementById('f-attendance').textContent = DATA.attendance || '';
+  document.getElementById('f-budget').textContent = DATA.budget || '';
+  document.getElementById('f-notes').textContent = DATA.notes || '';
+  onTypeChange();
+  renderRos();
+  renderContacts();
+  renderDocs();
+}
+
+function onTypeChange() {
+  const t = document.getElementById('f-type').value;
+  document.getElementById('eventBody').className = 'type-' + t;
+}
+
+function scheduleSave() {
+  setDot('unsaved');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 2000);
+}
+
+function collectData() {
+  DATA._label = document.getElementById('f-label').textContent.trim();
+  DATA._type = document.getElementById('f-type').value;
+  DATA.date = document.getElementById('f-date').value;
+  DATA.status = document.getElementById('f-status').value;
+  DATA.venue = document.getElementById('f-venue').textContent.trim();
+  DATA.venueAddress = document.getElementById('f-venueAddress').textContent.trim();
+  DATA.platform = document.getElementById('f-platform').textContent.trim();
+  DATA.platformUrl = document.getElementById('f-platformUrl').textContent.trim();
+  DATA.attendance = document.getElementById('f-attendance').textContent.trim();
+  DATA.budget = document.getElementById('f-budget').textContent.trim();
+  DATA.notes = document.getElementById('f-notes').textContent.trim();
+}
+
+async function saveNow() {
+  clearTimeout(saveTimer);
+  collectData();
+  const body = { label: DATA._label || 'Untitled', type: DATA._type || 'gala', data: DATA };
+  const r = await fetch(`/api/events/${eventId}`, {
+    method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)
+  });
+  setDot(r.ok ? 'saved' : 'error');
+  if (r.ok) {
+    document.getElementById('eventTitle').textContent = DATA._label || 'Untitled';
+    document.title = (DATA._label || 'Event') + ' — GenderCool Events';
+  }
+}
+
+// wire up contenteditable fields
+document.querySelectorAll('[contenteditable]').forEach(el => {
+  el.addEventListener('input', scheduleSave);
+});
+document.querySelectorAll('select.ed, input[type=date].ed').forEach(el => {
+  el.addEventListener('change', scheduleSave);
+});
+
+/* ── Run of Show ─────────────────────────────────────────────── */
+function renderRos() {
+  const rows = DATA.ros || [];
+  document.getElementById('rosBody').innerHTML = rows.map((r,i) => `
+    <tr>
+      <td><div class="ed" contenteditable data-ros="${i}" data-field="time">${r.time||''}</div></td>
+      <td><div class="ed" contenteditable data-ros="${i}" data-field="duration">${r.duration||''}</div></td>
+      <td><div class="ed" contenteditable data-ros="${i}" data-field="title">${r.title||''}</div></td>
+      <td><div class="ed" contenteditable data-ros="${i}" data-field="owner">${r.owner||''}</div></td>
+      <td><div class="ed" contenteditable data-ros="${i}" data-field="notes">${r.notes||''}</div></td>
+      <td><button class="del-row" onclick="delRosRow(${i})">×</button></td>
+    </tr>`).join('');
+  document.querySelectorAll('[data-ros]').forEach(el => {
+    el.addEventListener('input', () => {
+      const i = parseInt(el.dataset.ros);
+      if (!DATA.ros[i]) DATA.ros[i] = {};
+      DATA.ros[i][el.dataset.field] = el.textContent;
+      scheduleSave();
+    });
+  });
+}
+
+function addRosRow() {
+  if (!DATA.ros) DATA.ros = [];
+  DATA.ros.push({ time:'', duration:'', title:'', owner:'', notes:'' });
+  renderRos(); scheduleSave();
+}
+
+function delRosRow(i) {
+  DATA.ros.splice(i, 1); renderRos(); scheduleSave();
+}
+
+/* ── Contacts ────────────────────────────────────────────────── */
+function renderContacts() {
+  const contacts = DATA.contacts || [];
+  document.getElementById('contactsList').innerHTML = contacts.map((c,i) => `
+    <div class="contact-row">
+      <div class="ed" contenteditable data-c="${i}" data-f="role" placeholder="Role">${c.role||''}</div>
+      <div class="ed" contenteditable data-c="${i}" data-f="name" placeholder="Name">${c.name||''}</div>
+      <div class="ed" contenteditable data-c="${i}" data-f="phone" placeholder="Phone">${c.phone||''}</div>
+      <div class="ed" contenteditable data-c="${i}" data-f="email" placeholder="Email">${c.email||''}</div>
+      <button class="del-row" onclick="delContact(${i})">×</button>
+    </div>`).join('');
+  document.querySelectorAll('[data-c]').forEach(el => {
+    el.addEventListener('input', () => {
+      const i = parseInt(el.dataset.c);
+      if (!DATA.contacts[i]) DATA.contacts[i] = {};
+      DATA.contacts[i][el.dataset.f] = el.textContent;
+      scheduleSave();
+    });
+  });
+}
+
+function addContact() {
+  if (!DATA.contacts) DATA.contacts = [];
+  DATA.contacts.push({ role:'', name:'', phone:'', email:'' });
+  renderContacts(); scheduleSave();
+}
+
+function delContact(i) { DATA.contacts.splice(i,1); renderContacts(); scheduleSave(); }
+
+/* ── Documents ───────────────────────────────────────────────── */
+function renderDocs() {
+  const docs = DATA.docs || [];
+  document.getElementById('docsList').innerHTML = docs.map((d,i) => `
+    <div class="doc-row">
+      <div class="ed" contenteditable data-d="${i}" data-f="name">${d.name||''}</div>
+      <div class="ed" contenteditable data-d="${i}" data-f="url" style="font-size:0.8rem;color:var(--muted)">${d.url||''}</div>
+      <button class="del-row" onclick="delDoc(${i})">×</button>
+    </div>`).join('');
+  document.querySelectorAll('[data-d]').forEach(el => {
+    el.addEventListener('input', () => {
+      const i = parseInt(el.dataset.d);
+      if (!DATA.docs[i]) DATA.docs[i] = {};
+      DATA.docs[i][el.dataset.f] = el.textContent;
+      scheduleSave();
+    });
+  });
+}
+
+function addDoc() {
+  if (!DATA.docs) DATA.docs = [];
+  DATA.docs.push({ name:'', url:'' });
+  renderDocs(); scheduleSave();
+}
+
+function delDoc(i) { DATA.docs.splice(i,1); renderDocs(); scheduleSave(); }
+
+/* ── Navigation ──────────────────────────────────────────────── */
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+/* ── Share link ──────────────────────────────────────────────── */
+async function getShareLink() {
+  await saveNow();
+  const r = await fetch(`/api/events/${eventId}/share`, { method:'POST' });
+  if (r.ok) {
+    const { url } = await r.json();
+    const out = document.getElementById('shareOut');
+    out.innerHTML = `<a href="${url}" target="_blank" style="color:var(--accent)">${url}</a>`;
+    navigator.clipboard?.writeText(url);
+  }
+}
+
+/* ── Delete ──────────────────────────────────────────────────── */
+async function deleteEvent() {
+  if (!confirm('Delete this event? This cannot be undone.')) return;
+  await fetch(`/api/events/${eventId}`, { method:'DELETE' });
+  location.href = '/home.html';
+}
+
+load();
+</script>
+</body>
+</html>

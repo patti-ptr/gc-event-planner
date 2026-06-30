@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create account — GenderCool Events</title>
+<style>
+:root{--ink:#0C0E1A;--panel:#1A1E36;--accent:#E3E836;--white:#F0EEF8;--muted:#7880A8;--rule:#2E3358;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--ink);color:var(--white);font-family:system-ui,-apple-system,sans-serif;}
+body{display:flex;align-items:center;justify-content:center;padding:1rem;}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:2.5rem 2rem;width:100%;max-width:380px;}
+.logo{font-size:1.05rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:0.3rem;}
+.logo span{color:var(--white);}
+h1{font-size:1.5rem;font-weight:700;margin-bottom:1.75rem;color:var(--white);}
+label{display:block;font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:0.4rem;font-weight:600;}
+input{width:100%;background:#0C0F1E;border:1px solid var(--rule);border-radius:6px;padding:0.7rem 0.85rem;color:var(--white);font-size:0.93rem;outline:none;margin-bottom:1.1rem;}
+input:focus{border-color:var(--accent);}
+.btn{width:100%;background:var(--accent);color:var(--ink);border:none;border-radius:6px;padding:0.8rem;font-size:0.93rem;font-weight:800;letter-spacing:0.06em;cursor:pointer;text-transform:uppercase;}
+.btn:hover{background:#f0f540;}
+.err{color:#F55A5A;font-size:0.82rem;margin-top:-0.5rem;margin-bottom:0.75rem;display:none;}
+.foot{margin-top:1.25rem;text-align:center;font-size:0.82rem;color:var(--muted);}
+.foot a{color:var(--accent);text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">GenderCool <span>Events</span></div>
+  <h1>Create account</h1>
+  <form id="form">
+    <label>Username</label>
+    <input id="u" type="text" autocomplete="username" required>
+    <label>Password</label>
+    <input id="p" type="password" autocomplete="new-password" required>
+    <label>Invite code</label>
+    <input id="inv" type="text" autocomplete="off" required>
+    <div class="err" id="err"></div>
+    <button class="btn" type="submit">Create account</button>
+  </form>
+  <p class="foot">Already have an account? <a href="/login.html">Sign in</a></p>
+</div>
+<script>
+document.getElementById('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = document.getElementById('err');
+  err.style.display = 'none';
+  const r = await fetch('/api/register', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ username: document.getElementById('u').value, password: document.getElementById('p').value, invite: document.getElementById('inv').value })
+  });
+  if (r.ok) { location.href = '/home.html'; return; }
+  const j = await r.json();
+  err.textContent = j.error || 'Registration failed.';
+  err.style.display = 'block';
+});
+</script>
+</body>
+</html>

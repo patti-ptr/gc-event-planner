@@ -1,0 +1,17 @@
+{
+  "name": "gc-event-planner",
+  "version": "1.0.0",
+  "description": "GenderCool Event Planner — collaborative event planning for galas and virtual summits",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.22.2",
+    "pg": "^8.21.0",
+    "ws": "^8.21.0"
+  }
+}
